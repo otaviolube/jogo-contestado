@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jogo da Memória — Contestado entre Minas e Espírito Santo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #2b1d12;
+    --bg-paper: #f1e6cc;
+    --bg-paper-2: #e6d6b3;
+    --ink: #2a1c10;
+    --ink-soft: #5a4530;
+    --accent-red: #8a2a1c;
+    --accent-ochre: #b8862f;
+    --accent-green: #4a5a36;
+    --accent-blue: #3a4a5c;
+    --card-back: #6e3b22;
+    --card-back-2: #4a2515;
+    --shadow: 0 8px 20px rgba(43, 29, 18, 0.25);
+    --shadow-deep: 0 14px 40px rgba(43, 29, 18, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at top, rgba(184, 134, 47, 0.12), transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(138, 42, 28, 0.08), transparent 60%),
+      var(--bg-paper);
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(90, 69, 48, 0.04) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(90, 69, 48, 0.03) 0 1px, transparent 1px 4px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(90, 69, 48, 0.25);
+    position: relative;
+  }
+
+  header::after {
+    content: "✦";
+    position: absolute;
+    bottom: -0.7rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-paper);
+    padding: 0 0.6rem;
+    color: var(--accent-ochre);
+    font-size: 0.85rem;
+  }
+
+  .eyebrow {
+    font-family: 'Inter', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+    font-size: 0.72rem;
+    color: var(--accent-red);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1.8rem, 4.2vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent-red);
+  }
+
+  .subtitle {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── Controles ─────────────────────────────── */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.4rem;
+    padding: 0.9rem 1.1rem;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(90, 69, 48, 0.2);
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+  }
+
+  .mode-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .mode-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid rgba(90, 69, 48, 0.35);
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.18s ease;
+    letter-spacing: 0.02em;
+  }
+
+  .mode-btn:hover {
+    color: var(--ink);
+    border-color: var(--ink-soft);
+  }
+
+  .mode-btn.active {
+    background: var(--ink);
+    color: var(--bg-paper);
+    border-color: var(--ink);
+  }
+
+  .stats {
+    display: flex;
+    gap: 1.3rem;
+    align-items: center;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-label {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.65rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.15rem;
+  }
+
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .reset-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.55rem 0.95rem;
+    background: var(--accent-red);
+    color: var(--bg-paper);
+    border: none;
+    cursor: pointer;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: background 0.18s ease;
+  }
+
+  .reset-btn:hover { background: #6a1f15; }
+
+  /* ── Descrição do modo ─────────────────────── */
+  .mode-desc {
+    text-align: center;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    margin-bottom: 1.2rem;
+    padding: 0 1rem;
+  }
+
+  /* ── Tabuleiro ─────────────────────────────── */
+  .board {
+    display: grid;
+    gap: 0.9rem;
+    perspective: 1200px;
+  }
+
+  .board.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .board.cols-6 { grid-template-columns: repeat(6, 1fr); }
+
+  @media (max-width: 720px) {
+    .board.cols-4, .board.cols-6 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .board.cols-4, .board.cols-6 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+  .card.matched { transform: rotateY(180deg); cursor: default; }
+  .card.matched .face-front { box-shadow: 0 0 0 2px var(--accent-ochre), var(--shadow); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+  }
+
+  /* Verso da carta — padrão repetido */
+  .face-back {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08), transparent 60%),
+      linear-gradient(135deg, var(--card-back), var(--card-back-2));
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    color: var(--accent-ochre);
+  }
+
+  .face-back svg {
+    width: 55%;
+    height: 55%;
+    opacity: 0.85;
+  }
+
+  .face-back::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(184, 134, 47, 0.35);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  /* Frente da carta */
+  .face-front {
+    transform: rotateY(180deg);
+    background: var(--bg-paper-2);
+    border: 1px solid rgba(90, 69, 48, 0.3);
+    flex-direction: column;
+    padding: 0.7rem;
+    text-align: center;
+  }
+
+  /* Variações por tipo de conteúdo */
+  .face-front[data-kind="image"] svg {
+    width: 70%;
+    height: 70%;
+    color: var(--ink);
+  }
+
+  .face-front[data-kind="image"] img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+    filter: sepia(0.18) saturate(0.88) contrast(1.04);
+  }
+  .face-front[data-kind="image"] img.contain {
+    object-fit: contain;
+    padding: 12px;
+    filter: none;
+    background: #f7eedb;
+  }
+
+  .face-front[data-kind="name"] .photo {
+    width: 100%;
+    flex-shrink: 0;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 2px;
+    margin-bottom: 0.5rem;
+    border: 1px solid rgba(90, 69, 48, 0.25);
+  }
+  .face-front[data-kind="name"] .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(0.22) saturate(0.85) contrast(1.06);
+  }
+
+  .face-front[data-kind="name"] .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.95rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+
+  .face-front[data-kind="name"] .card-sub {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent-red);
+    margin-bottom: 0.4rem;
+  }
+
+  .face-front[data-kind="desc"],
+  .face-front[data-kind="definition"] {
+    font-size: clamp(0.72rem, 1.55vw, 0.9rem);
+    line-height: 1.5;
+    color: var(--ink);
+    text-align: left;
+    align-items: stretch;
+    justify-content: center;
+    padding: 1.3rem 1rem;
+    background:
+      linear-gradient(rgba(241, 230, 204, 0), rgba(184, 134, 47, 0.08)),
+      var(--bg-paper-2);
+  }
+
+  .face-front[data-kind="desc"] > span,
+  .face-front[data-kind="definition"] > span {
+    display: block;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+
+  .face-front[data-kind="desc"]::before,
+  .face-front[data-kind="definition"]::before {
+    content: "“";
+    font-family: 'Cormorant Garamond', serif;
+    position: absolute;
+    top: -4px;
+    left: 6px;
+    font-size: 3.2rem;
+    color: rgba(138, 42, 28, 0.32);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .face-front[data-kind="desc"]::after,
+  .face-front[data-kind="definition"]::after {
+    content: "”";
+    font-family: 'Cormorant Garamond', serif;
+    position: absolute;
+    bottom: -24px;
+    right: 6px;
+    font-size: 3.2rem;
+    color: rgba(138, 42, 28, 0.32);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .face-front[data-kind="event"] .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.85rem, 1.9vw, 1.15rem);
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .face-front[data-kind="date"] {
+    background:
+      linear-gradient(135deg, rgba(58, 74, 92, 0.05), rgba(184, 134, 47, 0.08)),
+      var(--bg-paper-2);
+  }
+
+  .face-front[data-kind="date"] .date-year {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    font-weight: 700;
+    color: var(--accent-red);
+    line-height: 1;
+  }
+
+  .face-front[data-kind="date"] .date-detail {
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    margin-top: 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .face-front[data-kind="concept"] .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.95rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    color: var(--accent-green);
+    line-height: 1.15;
+    font-style: italic;
+  }
+
+  /* ── Painel de revelação ───────────────────── */
+  .reveal-panel {
+    margin-top: 2rem;
+    padding: 1.5rem 1.8rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(184, 134, 47, 0.08));
+    border: 1px solid rgba(90, 69, 48, 0.25);
+    border-left: 4px solid var(--accent-red);
+    border-radius: 3px;
+    min-height: 100px;
+    box-shadow: var(--shadow);
+  }
+
+  .reveal-panel.empty {
+    text-align: center;
+    color: var(--ink-soft);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    padding: 1.8rem;
+    border-left-color: rgba(90, 69, 48, 0.3);
+  }
+
+  .reveal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    line-height: 1.15;
+  }
+
+  .reveal-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent-red);
+    margin-bottom: 0.7rem;
+    font-weight: 600;
+  }
+
+  .reveal-body {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  /* ── Tela de vitória ───────────────────────── */
+  .victory {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    background: linear-gradient(135deg, rgba(184, 134, 47, 0.12), rgba(138, 42, 28, 0.08));
+    border: 1px solid var(--accent-ochre);
+    border-radius: 4px;
+    margin-top: 2rem;
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .victory h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    color: var(--accent-red);
+    margin-bottom: 0.5rem;
+  }
+
+  .victory p {
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+  }
+
+  /* ── Rodapé histórico ──────────────────────── */
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(90, 69, 48, 0.2);
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  footer strong { color: var(--ink); font-style: normal; }
+
+  /* ── Confeti ───────────────────────────────── */
+  .confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* ── Modal (dialog) ────────────────────────── */
+  dialog {
+    border: 1px solid rgba(90, 69, 48, 0.4);
+    border-radius: 4px;
+    padding: 0;
+    background: var(--bg-paper);
+    box-shadow: var(--shadow-deep);
+    max-width: 520px;
+    width: calc(100% - 2rem);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+  }
+  dialog::backdrop {
+    background: rgba(43, 29, 18, 0.55);
+    backdrop-filter: blur(3px);
+  }
+  .modal-content { padding: 2rem 1.8rem; }
+  .modal-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    font-size: 0.7rem;
+    color: var(--accent-red);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 0.6rem;
+  }
+  .modal-stats {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-bottom: 1.6rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid rgba(90, 69, 48, 0.2);
+  }
+  .modal-stats strong { color: var(--ink); font-style: normal; }
+
+  .field { margin-bottom: 1rem; }
+  .field label {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--ink-soft);
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+  }
+  .field input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid rgba(90, 69, 48, 0.35);
+    background: rgba(255, 255, 255, 0.55);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    border-radius: 2px;
+    transition: border-color 0.15s;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--ink);
+    background: rgba(255, 255, 255, 0.85);
+  }
+  .field-hint {
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    margin-top: 0.35rem;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.6rem;
+    justify-content: flex-end;
+    margin-top: 1.6rem;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid rgba(90, 69, 48, 0.35);
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+  }
+  .btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+  .btn-primary {
+    background: var(--accent-red);
+    color: var(--bg-paper);
+    border-color: var(--accent-red);
+  }
+  .btn-primary:hover { background: #6a1f15; color: var(--bg-paper); border-color: #6a1f15; }
+
+  /* ── Tabela de ranking ─────────────────────── */
+  .ranking-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+  }
+  .ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .ranking-table th, .ranking-table td {
+    padding: 0.55rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(90, 69, 48, 0.15);
+  }
+  .ranking-table th {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .ranking-table tr.you {
+    background: rgba(184, 134, 47, 0.22);
+  }
+  .ranking-table tr.you td { font-weight: 600; color: var(--ink); }
+  .ranking-table td:first-child {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--accent-red);
+    font-weight: 700;
+    width: 2rem;
+  }
+  .ranking-empty {
+    text-align: center;
+    color: var(--ink-soft);
+    font-style: italic;
+    padding: 1.8rem 1rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+  }
+  .counter-line {
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    margin-top: 1rem;
+    font-style: italic;
+    text-align: center;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(90, 69, 48, 0.15);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Séc. XIX — 1963 · Serra dos Aimorés · Minas Gerais × Espírito Santo</div>
+    <h1>Jogo da Memória do <em>Contestado Mineiro-Capixaba</em></h1>
+    <p class="subtitle">Quatro baralhos sobre a mais longa disputa territorial entre estados brasileiros — limites, jagunços, terra e o acordo que pôs fim a um século de conflito.</p>
+  </header>
+
+  <div class="controls">
+    <div class="mode-selector" id="modeSelector"></div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Jogadas</div>
+        <div class="stat-value" id="moves">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Pares</div>
+        <div class="stat-value" id="matches">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Tempo</div>
+        <div class="stat-value" id="timer">0:00</div>
+      </div>
+      <button class="btn" id="rankingBtn" style="text-transform:uppercase">Ranking</button>
+      <button class="reset-btn" id="resetBtn">Reiniciar</button>
+    </div>
+  </div>
+
+  <p class="mode-desc" id="modeDesc"></p>
+
+  <div class="board" id="board"></div>
+
+  <div class="reveal-panel empty" id="revealPanel">
+    Encontre um par para revelar o seu contexto histórico.
+  </div>
+
+  <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+
+  <dialog id="nameModal">
+    <form class="modal-content" id="nameForm" method="dialog">
+      <div class="modal-eyebrow">Parabéns</div>
+      <h2 class="modal-title">Você completou o baralho</h2>
+      <p class="modal-stats"><strong id="modalDeck"></strong> · <strong id="modalMoves"></strong> jogadas · <strong id="modalTime"></strong></p>
+      <div class="field">
+        <label for="nameInput">Seu nome</label>
+        <input id="nameInput" type="text" required maxlength="40" placeholder="Como você quer aparecer no ranking?" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="emailInput">E-mail (opcional)</label>
+        <input id="emailInput" type="email" maxlength="80" placeholder="seu@email.com" autocomplete="off" />
+        <div class="field-hint">Salvo apenas neste navegador, não é enviado para lugar nenhum. Sirve para identificação interna do organizador.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="skipBtn">Pular ranking</button>
+        <button type="submit" class="btn btn-primary">Salvar pontuação</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rankingModal">
+    <div class="modal-content">
+      <div class="modal-eyebrow">Ranking local</div>
+      <h2 class="modal-title">Melhores pontuações</h2>
+      <div id="rankingContent"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="clearRankingBtn">Limpar tudo</button>
+        <button type="button" class="btn btn-primary" id="closeRankingBtn">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer>
+    <strong>Sobre o conflito.</strong> O Contestado entre Minas Gerais e Espírito Santo foi uma disputa de limites de mais de um século sobre a região da Serra dos Aimorés e do Vale do Suaçuí — herança da indefinição colonial. A ausência de jurisdição clara abriu espaço para a violência de jagunços a serviço de fazendeiros e grileiros, especialmente entre as décadas de 1930 e 1950. A disputa só foi resolvida pelo acordo de 1963 entre os governadores <em>Magalhães Pinto</em> (MG) e <em>Francisco Lacerda de Aguiar</em> (ES), ratificado pela Lei Federal nº 4.847, de 1965.
+  </footer>
+
+</div>
+
+<script>
+/* ===========================================================
+   ÍCONES SVG (modo "símbolos")
+   =========================================================== */
+const ICONS = {
+  bandeiraMG: `<img class="contain" alt="Bandeira de Minas Gerais" src="https://commons.wikimedia.org/wiki/Special:FilePath/Bandeira_de_Minas_Gerais.svg?width=400" />`,
+  bandeiraES: `<img class="contain" alt="Bandeira do Espírito Santo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Bandeira_do_Esp%C3%ADrito_Santo.svg?width=400" />`,
+  mapa: `<img class="contain" alt="Mapa do Espírito Santo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Brazil_Espirito_Santo_location_map.svg?width=400" />`,
+  espingarda: `<img class="contain" alt="Rifle Winchester 1873" src="https://commons.wikimedia.org/wiki/Special:FilePath/Winchester_1873_Rifle.jpg?width=500" />`,
+  cafe: `<img alt="Pé de café com frutos" src="https://commons.wikimedia.org/wiki/Special:FilePath/Coffea_arabica_%27bourbon_pointu%27_from_Sliti_farm_in_Reunion_island.jpg?width=500" />`,
+  madeira: `<img alt="Jequitibá-rosa milenar, Mata Atlântica" src="https://commons.wikimedia.org/wiki/Special:FilePath/Jequitiba_Rosa_1616_anos.JPG?width=500" />`,
+  acordo: `<img class="contain" alt="Documento histórico com assinaturas de tratado" src="https://commons.wikimedia.org/wiki/Special:FilePath/Assinaturas_do_Tratado_do_Rio_de_Janeiro_de_1825.jpg?width=500" />`,
+  serra: `<img alt="Serra dos Aimorés" src="https://commons.wikimedia.org/wiki/Special:FilePath/Amanhecer_em_Serra_dos_Aimor%C3%A9s-MG_-_panoramio.jpg?width=600" />`,
+  verso: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="32" r="22" stroke-dasharray="1 3" opacity="0.7"/>
+    <circle cx="32" cy="32" r="14"/>
+    <polygon points="32,8 36,30 32,32 28,30" fill="currentColor" fill-opacity="0.4"/>
+    <polygon points="32,56 36,34 32,32 28,34" fill="currentColor" fill-opacity="0.15"/>
+    <polygon points="8,32 30,28 32,32 30,36" fill="currentColor" fill-opacity="0.15"/>
+    <polygon points="56,32 34,28 32,32 34,36" fill="currentColor" fill-opacity="0.15"/>
+    <text x="32" y="14" text-anchor="middle" font-family="serif" font-size="5" fill="currentColor" stroke="none">N</text>
+  </svg>`
+};
+
+/* ===========================================================
+   BARALHOS — conteúdo histórico
+   =========================================================== */
+const DECKS = {
+  simbolos: {
+    title: "Símbolos",
+    description: "O Contestado mineiro-capixaba em imagens — bandeiras, terra, armas e acordo.",
+    type: "image-image",
+    cols: 4,
+    pairs: [
+      { id: "bandeiraMG", icon: "bandeiraMG", label: "Bandeira de Minas Gerais",
+        info: "O triângulo vermelho e o lema 'Libertas Quæ Sera Tamen' (liberdade ainda que tardia), de origem inconfidente, foram usados durante toda a disputa para reivindicar a soberania mineira sobre a região da Serra dos Aimorés." },
+      { id: "bandeiraES", icon: "bandeiraES", label: "Bandeira do Espírito Santo",
+        info: "As faixas azul-branca-azul e o lema 'Trabalha e Confia' (de Frei Pedro Palácios) simbolizaram a posição capixaba: a defesa da expansão dos posseiros para oeste, em direção às terras contestadas." },
+      { id: "mapa", icon: "mapa", label: "Mapa da área contestada",
+        info: "A faixa em disputa estendia-se por cerca de 10.000 km² ao longo das nascentes do rio Doce e do Suaçuí, na vertente leste da Serra dos Aimorés. Várias 'linhas' de demarcação foram propostas ao longo do século XIX sem nunca serem aceitas por ambos os lados." },
+      { id: "espingarda", icon: "espingarda", label: "Arma do jagunço",
+        info: "A indefinição jurisdicional criou um vazio de polícia e justiça. Coronéis e grileiros armaram bandos de jagunços que controlavam estradas, expulsavam posseiros e cobravam pedágios — a 'lei' real da região por décadas." },
+      { id: "cafe", icon: "cafe", label: "Pé de café",
+        info: "A expansão cafeeira capixaba, vindo do sul, foi um dos principais motores da ocupação das terras contestadas no século XX. Pequenos colonos e grandes fazendeiros disputavam a mesma fronteira agrícola." },
+      { id: "madeira", icon: "madeira", label: "Mata Atlântica — jequitibá-rosa",
+        info: "A Mata Atlântica da Serra dos Aimorés — rica em jacarandá, peroba e gigantes como o jequitibá-rosa (na imagem, um exemplar milenar) — atraiu madeireiras desde o século XIX. A exploração predatória precedeu a chegada das fazendas e marcou o desmatamento da região contestada." },
+      { id: "acordo", icon: "acordo", label: "Acordo de 1963",
+        info: "O aperto de mão entre os governadores Magalhães Pinto (MG) e Francisco Lacerda de Aguiar (ES) pôs fim a mais de um século de disputa. A cerimônia foi celebrada como exemplo de federalismo cooperativo." },
+      { id: "serra", icon: "serra", label: "Serra dos Aimorés",
+        info: "Cadeia montanhosa que separa o leste mineiro do norte capixaba. Habitada pelos índios Aimorés (Botocudos) até o século XIX, sua floresta densa atrasou a ocupação europeia e tornou a demarcação de limites particularmente difícil." }
+    ]
+  },
+
+  personagens: {
+    title: "Personagens",
+    description: "Quem foi quem — governadores, presidentes de estado e atores coletivos da disputa.",
+    type: "pair-text",
+    cols: 4,
+    pairs: [
+      { id: "magalhaes-pinto",
+        a: { kind: "name", title: "José de Magalhães Pinto", sub: "Governador de MG (1961–1966)",
+             photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Magalh%C3%A3es_Pinto.jpg?width=400" },
+        b: { kind: "desc", text: "Político udenista mineiro, banqueiro e um dos articuladores civis do golpe de 1964. Pelo lado de Minas, conduziu as negociações que resultaram no acordo de limites de janeiro de 1963." },
+        info: "Sua disposição de ceder partes da área disputada — em troca de definir Mantena como mineira — foi decisiva para destravar uma negociação que se arrastava havia gerações." },
+      { id: "lacerda-aguiar",
+        a: { kind: "name", title: "Francisco Lacerda de Aguiar", sub: "Governador do ES · 'Chiquinho'",
+             photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Francisco_Lacerda_de_Aguiar_(Chiquinho)_Retrato_Oficial_como_Governador_do_ES.jpg?width=400" },
+        b: { kind: "desc", text: "Político capixaba que governou o Espírito Santo em dois mandatos (1959–1962 e 1967–1971). Foi o interlocutor capixaba do acordo de 1963, garantindo para o ES a área de Mantenópolis, Ecoporanga e Mucurici." },
+        info: "Sua atuação prática — visitar a região, ouvir posseiros e negociar diretamente com a contraparte mineira — é lembrada como modelo de mediação política para o Espírito Santo." },
+      { id: "bueno-brandao",
+        a: { kind: "name", title: "Júlio Bueno Brandão", sub: "Presidente de MG (1910–1914)",
+             photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Retrado_Julio_Bueno_Brand%C3%A3o.png?width=400" },
+        b: { kind: "desc", text: "Político mineiro que assinou, em 1914, um primeiro acordo de limites com o Espírito Santo. O texto foi rejeitado pela Assembleia mineira no ano seguinte e a disputa permaneceu aberta por mais meio século." },
+        info: "O fracasso do acordo de 1914 mostra como a 'questão' era também um problema interno de cada estado: políticos locais e fazendeiros sempre pressionavam contra qualquer cessão de território." },
+      { id: "marcondes",
+        a: { kind: "name", title: "Marcondes Alves de Sousa", sub: "Presidente do ES (1912–1916)" },
+        b: { kind: "desc", text: "Contraparte capixaba do acordo de 1914. Apesar da assinatura conjunta com Bueno Brandão, a não-ratificação mineira deixou a fronteira em aberto e abriu caminho para décadas de tensão e violência rural." },
+        info: "A primeira tentativa séria de resolver a questão data do início da República, mas as elites agrárias resistiram em ambos os lados — só na década de 1960 haveria condições políticas para um acordo definitivo." },
+      { id: "vargas",
+        a: { kind: "name", title: "Getúlio Vargas", sub: "Presidente da República",
+             photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Getulio_Vargas_(1930).jpg?width=400" },
+        b: { kind: "desc", text: "Durante o Estado Novo (1937–1945), tentou intervir federalmente na questão para conter a escalada de violência entre jagunços. As medidas administrativas amenizaram, mas não resolveram, a disputa." },
+        info: "A intervenção federal mostrou que a 'questão de limites' não era apenas regional: o vácuo de jurisdição produzia mortes, êxodo rural e ameaça à ordem pública num grau que preocupava Brasília." },
+      { id: "posseiros",
+        a: { kind: "name", title: "Posseiros e grileiros", sub: "Atores coletivos da terra" },
+        b: { kind: "desc", text: "Pequenos ocupantes que abriam roças na mata (posseiros) e fazendeiros que forjavam títulos para tomar terras já ocupadas (grileiros). O conflito entre os dois grupos, ampliado pela ausência de justiça única, foi a face cotidiana da guerra." },
+        info: "Em uma mesma fazenda, podiam coexistir títulos emitidos pelos cartórios de Minas e do Espírito Santo. Disputas eram resolvidas no rifle — e os juízes locais raramente eram imparciais." }
+    ]
+  },
+
+  eventos: {
+    title: "Eventos & Datas",
+    description: "A cronologia da disputa — do legado colonial à ratificação do acordo final.",
+    type: "pair-text",
+    cols: 4,
+    pairs: [
+      { id: "colonial",
+        a: { kind: "event", title: "Origem da indefinição de limites" },
+        b: { kind: "date", year: "Séc. XVIII", detail: "Herança colonial" },
+        info: "As capitanias do Espírito Santo e de Minas Gerais (esta criada em 1720, após a Guerra dos Emboabas) nunca tiveram suas divisas precisamente demarcadas na vertente leste da Serra dos Aimorés. A floresta densa e os povos indígenas Botocudos atrasaram qualquer ocupação efetiva." },
+      { id: "acordo-1914",
+        a: { kind: "event", title: "Acordo Bueno Brandão–Marcondes" },
+        b: { kind: "date", year: "1914", detail: "Não ratificado" },
+        info: "Primeiro acordo formal entre os dois estados na República. Assinado pelos presidentes Bueno Brandão (MG) e Marcondes Alves de Sousa (ES), foi rejeitado pela Assembleia Legislativa mineira em 1915, mantendo a disputa em aberto." },
+      { id: "violencia",
+        a: { kind: "event", title: "Auge da violência jagunça" },
+        b: { kind: "date", year: "1930–1950", detail: "Décadas de conflito" },
+        info: "A expansão da fronteira agrícola, combinada à indefinição jurisdicional, produziu o período mais sangrento da disputa. Emboscadas, queima de roças e expulsões deslocaram milhares de famílias e mataram número incerto de pessoas." },
+      { id: "intervencao",
+        a: { kind: "event", title: "Intervenção federal" },
+        b: { kind: "date", year: "1937", detail: "Estado Novo" },
+        info: "Com a centralização varguista, o governo federal passou a tratar a questão como ameaça à ordem pública e tentou conter os conflitos por via administrativa, sem, contudo, redefinir a fronteira." },
+      { id: "acordo-1963",
+        a: { kind: "event", title: "Acordo Magalhães Pinto–Lacerda de Aguiar" },
+        b: { kind: "date", year: "1963", detail: "Janeiro · acordo definitivo" },
+        info: "Em janeiro de 1963, os dois governadores assinaram o acordo que definiu a fronteira atual. Mantena passou a Minas Gerais; Mantenópolis, Ecoporanga e Mucurici foram confirmadas no Espírito Santo." },
+      { id: "lei-1965",
+        a: { kind: "event", title: "Ratificação pelo Congresso" },
+        b: { kind: "date", year: "1965", detail: "Lei Federal nº 4.847" },
+        info: "A Lei nº 4.847, de 23 de novembro de 1965, ratificou o acordo de 1963 e o incorporou ao ordenamento jurídico nacional, encerrando oficialmente uma disputa que durava desde o período colonial." }
+    ]
+  },
+
+  conceitos: {
+    title: "Conceitos",
+    description: "Os termos-chave para entender a disputa — geografia, política e estrutura social.",
+    type: "pair-text",
+    cols: 4,
+    pairs: [
+      { id: "serra-aimores",
+        a: { kind: "concept", title: "Serra dos Aimorés" },
+        b: { kind: "definition", text: "Cadeia montanhosa de Mata Atlântica densa que separa o leste mineiro do norte capixaba. Habitada pelos indígenas Aimorés (Botocudos) até o século XIX, sua geografia atrasou a ocupação europeia e dificultou qualquer demarcação cartográfica precisa." },
+        info: "Os Botocudos foram exterminados ou expulsos ao longo do século XIX, em campanhas militares conhecidas como 'guerra justa', abrindo o caminho para a posterior corrida de posseiros e madeireiros." },
+      { id: "questao-limites",
+        a: { kind: "concept", title: "Questão de limites" },
+        b: { kind: "definition", text: "Conjunto de disputas territoriais entre estados brasileiros, herdadas da indefinição das capitanias coloniais. A questão MG–ES é uma das mais longas, ao lado de outras como a do Contestado (SC–PR) e a do Pontal do Paranapanema (SP)." },
+        info: "Várias 'linhas' de demarcação foram propostas no século XIX por comissões mistas, mas nenhuma foi aceita por ambas as assembleias. A indefinição se tornou ela mesma um problema político permanente." },
+      { id: "coronelismo",
+        a: { kind: "concept", title: "Coronelismo cafeeiro" },
+        b: { kind: "definition", text: "Estrutura de poder local em que grandes fazendeiros — os 'coronéis' da Guarda Nacional — controlavam votos, justiça e força armada particular em suas regiões. Na zona contestada, exerciam autoridade de fato em substituição ao Estado." },
+        info: "Os coronéis das duas margens da disputa frequentemente cooperavam para extrair recursos da população local, mesmo nominalmente alinhados a estados rivais — um arranjo prático típico da Primeira República." },
+      { id: "posseiros-grileiros",
+        a: { kind: "concept", title: "Posseiros × grileiros" },
+        b: { kind: "definition", text: "Posseiros: pequenos ocupantes que abriam roças e reivindicavam a terra pelo uso. Grileiros: fazendeiros e especuladores que forjavam títulos (envelhecidos com grilos em gavetas) para tomar essas terras. A indefinição de jurisdição favorecia os grileiros." },
+        info: "Um mesmo lote podia ter dois títulos válidos — um expedido por cartório mineiro, outro por capixaba —, e os juízes locais decidiam conforme as influências políticas regionais, não pelo mérito." },
+      { id: "jagunco",
+        a: { kind: "concept", title: "Jagunçagem" },
+        b: { kind: "definition", text: "Sistema de violência armada privada operado por bandos de pistoleiros a serviço de fazendeiros e grileiros. Na ausência de polícia e justiça únicas, era a forma cotidiana de 'resolver' conflitos de terra na área contestada." },
+        info: "O perfil dos jagunços ia de migrantes pobres a desertores e foragidos. A 'glória' dos chefes de bando — alguns transformados em lendas locais — convivia com o terror das emboscadas e expulsões." },
+      { id: "acordo-1963c",
+        a: { kind: "concept", title: "Acordo de 1963" },
+        b: { kind: "definition", text: "Pacto político assinado por Magalhães Pinto (MG) e Francisco Lacerda de Aguiar (ES) em janeiro de 1963, que fixou definitivamente a fronteira entre os dois estados. Ratificado pela Lei Federal nº 4.847, de 1965." },
+        info: "O acordo dividiu a área disputada: Mantena ficou com Minas Gerais; Mantenópolis, Ecoporanga, Mucurici e Águia Branca permaneceram capixabas. Foi celebrado à época como modelo de pacificação federativa." }
+    ]
+  }
+};
+
+/* ===========================================================
+   ESTADO E LÓGICA
+   =========================================================== */
+const state = {
+  deckKey: "simbolos",
+  cards: [],
+  flipped: [],
+  matched: new Set(),
+  moves: 0,
+  startTime: null,
+  timerInterval: null,
+  locked: false
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* Constrói lista de cartas a partir do baralho ativo */
+function buildCards(deck) {
+  const cards = [];
+  deck.pairs.forEach((pair, idx) => {
+    if (deck.type === "image-image") {
+      // duas cartas idênticas
+      for (let i = 0; i < 2; i++) {
+        cards.push({
+          uid: `${pair.id}-${i}`,
+          pairId: pair.id,
+          kind: "image",
+          icon: pair.icon,
+          label: pair.label,
+          info: pair.info,
+          revealTitle: pair.label,
+          revealTag: "Símbolo"
+        });
+      }
+    } else {
+      // pair-text: dois lados distintos A/B
+      cards.push({
+        uid: `${pair.id}-a`,
+        pairId: pair.id,
+        ...pair.a,
+        info: pair.info,
+        revealTitle: pair.a.title || pair.b.title,
+        revealTag: tagForKind(pair.a.kind, pair.b.kind)
+      });
+      cards.push({
+        uid: `${pair.id}-b`,
+        pairId: pair.id,
+        ...pair.b,
+        info: pair.info,
+        revealTitle: pair.a.title || pair.b.title,
+        revealTag: tagForKind(pair.a.kind, pair.b.kind)
+      });
+    }
+  });
+  return shuffle(cards);
+}
+
+function tagForKind(a, b) {
+  const set = new Set([a, b]);
+  if (set.has("name")) return "Personagem";
+  if (set.has("event")) return "Evento histórico";
+  if (set.has("concept")) return "Conceito";
+  return "Par";
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* Render dos seletores de modo */
+function renderModeSelector() {
+  const container = $("modeSelector");
+  container.innerHTML = "";
+  Object.entries(DECKS).forEach(([key, deck]) => {
+    const btn = document.createElement("button");
+    btn.className = "mode-btn" + (key === state.deckKey ? " active" : "");
+    btn.textContent = deck.title;
+    btn.onclick = () => { state.deckKey = key; resetGame(); };
+    container.appendChild(btn);
+  });
+}
+
+/* Render do tabuleiro */
+function renderBoard() {
+  const deck = DECKS[state.deckKey];
+  const board = $("board");
+  board.className = `board cols-${deck.cols}`;
+  board.innerHTML = "";
+
+  $("modeDesc").textContent = deck.description;
+
+  state.cards.forEach((card) => {
+    const el = document.createElement("div");
+    el.className = "card";
+    el.dataset.uid = card.uid;
+
+    const back = document.createElement("div");
+    back.className = "face face-back";
+    back.innerHTML = ICONS.verso;
+
+    const front = document.createElement("div");
+    front.className = "face face-front";
+    front.dataset.kind = card.kind;
+    front.innerHTML = renderFrontContent(card);
+
+    el.appendChild(back);
+    el.appendChild(front);
+    el.onclick = () => handleFlip(card.uid);
+    board.appendChild(el);
+  });
+}
+
+function renderFrontContent(card) {
+  switch (card.kind) {
+    case "image":
+      return ICONS[card.icon];
+    case "name":
+      return `${card.photo ? `<div class="photo"><img alt="${card.title}" src="${card.photo}" loading="lazy" /></div>` : `<div class="card-sub">Personagem</div>`}
+              <div class="card-title">${card.title}</div>
+              ${card.sub ? `<div style="font-size:.7rem;color:var(--ink-soft);margin-top:.3rem;font-style:italic">${card.sub}</div>` : ""}`;
+    case "desc":
+      return `<span>${card.text}</span>`;
+    case "event":
+      return `<div class="card-sub" style="font-size:.65rem;text-transform:uppercase;letter-spacing:.18em;color:var(--accent-red);margin-bottom:.4rem">Evento</div>
+              <div class="card-title">${card.title}</div>`;
+    case "date":
+      return `<div class="date-year">${card.year}</div>
+              <div class="date-detail">${card.detail || ""}</div>`;
+    case "concept":
+      return `<div class="card-sub" style="font-size:.65rem;text-transform:uppercase;letter-spacing:.18em;color:var(--accent-red);margin-bottom:.4rem">Conceito</div>
+              <div class="card-title">${card.title}</div>`;
+    case "definition":
+      return `<span>${card.text}</span>`;
+    default:
+      return "";
+  }
+}
+
+/* Lógica de clique */
+function handleFlip(uid) {
+  if (state.locked) return;
+  if (state.matched.has(uid)) return;
+  if (state.flipped.find((c) => c.uid === uid)) return;
+
+  const card = state.cards.find((c) => c.uid === uid);
+  if (!card) return;
+
+  const el = document.querySelector(`[data-uid="${uid}"]`);
+  el.classList.add("flipped");
+  state.flipped.push(card);
+
+  if (!state.startTime) startTimer();
+
+  if (state.flipped.length === 2) {
+    state.moves++;
+    $("moves").textContent = state.moves;
+    state.locked = true;
+
+    const [a, b] = state.flipped;
+    if (a.pairId === b.pairId) {
+      setTimeout(() => {
+        state.matched.add(a.uid);
+        state.matched.add(b.uid);
+        document.querySelector(`[data-uid="${a.uid}"]`).classList.add("matched");
+        document.querySelector(`[data-uid="${b.uid}"]`).classList.add("matched");
+        showReveal(a);
+        $("matches").textContent = state.matched.size / 2;
+        state.flipped = [];
+        state.locked = false;
+        checkWin();
+      }, 500);
+    } else {
+      setTimeout(() => {
+        document.querySelector(`[data-uid="${a.uid}"]`).classList.remove("flipped");
+        document.querySelector(`[data-uid="${b.uid}"]`).classList.remove("flipped");
+        state.flipped = [];
+        state.locked = false;
+      }, 1100);
+    }
+  }
+}
+
+/* Painel de revelação */
+function showReveal(card) {
+  const panel = $("revealPanel");
+  panel.classList.remove("empty");
+  panel.innerHTML = `
+    <div class="reveal-tag">${card.revealTag}</div>
+    <div class="reveal-title">${card.revealTitle}</div>
+    <div class="reveal-body">${card.info}</div>
+  `;
+}
+
+function checkWin() {
+  const total = state.cards.length;
+  if (state.matched.size === total) {
+    stopTimer();
+    const seconds = elapsedSeconds();
+    state.lastResult = { deckKey: state.deckKey, moves: state.moves, time: seconds, when: new Date().toISOString() };
+    state.lastSavedId = null;
+    incrementCounter();
+    renderVictoryPanel();
+    launchConfetti();
+    setTimeout(() => showNameModal(), 700);
+  }
+}
+
+function renderVictoryPanel() {
+  const panel = $("revealPanel");
+  const r = state.lastResult;
+  panel.classList.remove("empty");
+  panel.innerHTML = `
+    <div class="victory">
+      <h2>“Da Serra dos Aimorés aos cartórios de Brasília…”</h2>
+      <p>Você completou o baralho <strong>${DECKS[r.deckKey].title}</strong> em <strong>${r.moves} jogadas</strong> e <strong>${formatTime(r.time)}</strong>.</p>
+      <p style="margin-top:.6rem;font-size:.85rem;color:var(--ink-soft)">Jogos completados nesta máquina: <strong>${getCounter()}</strong></p>
+      <div style="margin-top:1rem;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" id="victorySeeRankingBtn">Ver ranking</button>
+        <button class="btn" id="victoryPlayAgainBtn">Jogar de novo</button>
+      </div>
+    </div>
+  `;
+  $("victorySeeRankingBtn").addEventListener("click", () => openRanking(r.deckKey));
+  $("victoryPlayAgainBtn").addEventListener("click", resetGame);
+}
+
+/* ===========================================================
+   ARMAZENAMENTO LOCAL (ranking + contador)
+   =========================================================== */
+const STORAGE_KEY = "contestado_rankings_v1";
+const COUNTER_KEY = "contestado_games_played_v1";
+
+function loadRankings() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+  catch { return {}; }
+}
+function saveRankings(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+function addToRanking(deckKey, entry) {
+  const id = Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+  entry.id = id;
+  const all = loadRankings();
+  if (!all[deckKey]) all[deckKey] = [];
+  all[deckKey].push(entry);
+  all[deckKey].sort((a, b) => a.moves - b.moves || a.time - b.time);
+  all[deckKey] = all[deckKey].slice(0, 10);
+  saveRankings(all);
+  return id;
+}
+function incrementCounter() {
+  const n = (parseInt(localStorage.getItem(COUNTER_KEY) || "0", 10) || 0) + 1;
+  localStorage.setItem(COUNTER_KEY, String(n));
+  return n;
+}
+function getCounter() {
+  return parseInt(localStorage.getItem(COUNTER_KEY) || "0", 10) || 0;
+}
+
+/* ===========================================================
+   CONFETI (canvas puro)
+   =========================================================== */
+function launchConfetti() {
+  const canvas = $("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  canvas.style.width = window.innerWidth + "px";
+  canvas.style.height = window.innerHeight + "px";
+  ctx.scale(dpr, dpr);
+
+  const W = window.innerWidth, H = window.innerHeight;
+  const colors = ["#8a2a1c", "#b8862f", "#4a5a36", "#3a4a5c", "#f1e6cc", "#6e3b22", "#c4943a"];
+  const particles = [];
+  const cx = W / 2, cy = H / 2;
+
+  // Burst inicial — duas explosões laterais para efeito cinemático
+  function burst(originX) {
+    for (let i = 0; i < 90; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 6 + Math.random() * 16;
+      particles.push({
+        x: originX, y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.35,
+        size: 5 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1,
+        life: 0,
+        shape: Math.random() > 0.5 ? "rect" : "circle"
+      });
+    }
+  }
+  burst(W * 0.25);
+  burst(W * 0.75);
+  setTimeout(() => burst(cx), 250);
+
+  let frames = 0;
+  const maxFrames = 240;
+
+  function tick() {
+    frames++;
+    ctx.clearRect(0, 0, W, H);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.vy += 0.32;
+      p.vx *= 0.992;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.angle += p.spin;
+      p.life++;
+      if (p.life > 90) p.alpha = Math.max(0, p.alpha - 0.018);
+      if (p.y > H + 50 || p.alpha <= 0) { particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      if (p.shape === "rect") {
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (particles.length > 0 && frames < maxFrames) {
+      requestAnimationFrame(tick);
+    } else {
+      ctx.clearRect(0, 0, W, H);
+    }
+  }
+  tick();
+}
+
+/* ===========================================================
+   MODAL DE NOME + RANKING
+   =========================================================== */
+function showNameModal() {
+  const modal = $("nameModal");
+  $("modalDeck").textContent = DECKS[state.lastResult.deckKey].title;
+  $("modalMoves").textContent = state.lastResult.moves;
+  $("modalTime").textContent = formatTime(state.lastResult.time);
+  $("nameInput").value = "";
+  $("emailInput").value = "";
+  modal.showModal();
+  setTimeout(() => $("nameInput").focus(), 100);
+}
+
+$("nameForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("nameInput").value.trim();
+  const email = $("emailInput").value.trim();
+  if (!name) return;
+  state.lastSavedId = addToRanking(state.lastResult.deckKey, {
+    name, email,
+    deckKey: state.lastResult.deckKey,
+    moves: state.lastResult.moves,
+    time: state.lastResult.time,
+    when: state.lastResult.when
+  });
+  $("nameModal").close();
+  openRanking(state.lastResult.deckKey);
+});
+
+$("skipBtn").addEventListener("click", () => {
+  $("nameModal").close();
+});
+
+$("rankingBtn").addEventListener("click", () => openRanking(state.deckKey));
+$("closeRankingBtn").addEventListener("click", () => $("rankingModal").close());
+
+$("clearRankingBtn").addEventListener("click", () => {
+  if (confirm("Apagar todos os rankings e o contador desta máquina? Esta ação não pode ser desfeita.")) {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(COUNTER_KEY);
+    openRanking(state.deckKey);
+  }
+});
+
+function openRanking(deckKey) {
+  const modal = $("rankingModal");
+  const content = $("rankingContent");
+  const all = loadRankings();
+
+  const tabs = Object.entries(DECKS).map(([k, d]) =>
+    `<button type="button" class="mode-btn ${k === deckKey ? "active" : ""}" data-deck-tab="${k}">${d.title}</button>`
+  ).join("");
+
+  const entries = all[deckKey] || [];
+  let table;
+  if (entries.length === 0) {
+    table = `<div class="ranking-empty">Nenhuma pontuação salva neste baralho.<br/>Complete uma partida para entrar no ranking.</div>`;
+  } else {
+    const rows = entries.map((entry, i) =>
+      `<tr class="${entry.id === state.lastSavedId ? "you" : ""}">
+        <td>${i + 1}</td>
+        <td>${escapeHtml(entry.name)}</td>
+        <td>${entry.moves}</td>
+        <td>${formatTime(entry.time)}</td>
+      </tr>`
+    ).join("");
+    table = `<table class="ranking-table">
+      <thead><tr><th>#</th><th>Nome</th><th>Jogadas</th><th>Tempo</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  }
+
+  content.innerHTML = `
+    <div class="ranking-tabs">${tabs}</div>
+    ${table}
+    <div class="counter-line">Total de jogos completados nesta máquina: <strong>${getCounter()}</strong></div>
+  `;
+
+  content.querySelectorAll("[data-deck-tab]").forEach(btn => {
+    btn.addEventListener("click", () => openRanking(btn.dataset.deckTab));
+  });
+
+  if (!modal.open) modal.showModal();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* Timer */
+function startTimer() {
+  state.startTime = Date.now();
+  state.timerInterval = setInterval(() => {
+    $("timer").textContent = formatTime(elapsedSeconds());
+  }, 500);
+}
+function stopTimer() { clearInterval(state.timerInterval); }
+function elapsedSeconds() { return Math.floor((Date.now() - state.startTime) / 1000); }
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const ss = (s % 60).toString().padStart(2, "0");
+  return `${m}:${ss}`;
+}
+
+/* Reset */
+function resetGame() {
+  stopTimer();
+  state.cards = buildCards(DECKS[state.deckKey]);
+  state.flipped = [];
+  state.matched = new Set();
+  state.moves = 0;
+  state.startTime = null;
+  state.locked = false;
+
+  $("moves").textContent = "0";
+  $("matches").textContent = "0";
+  $("timer").textContent = "0:00";
+
+  const panel = $("revealPanel");
+  panel.className = "reveal-panel empty";
+  panel.innerHTML = "Encontre um par para revelar o seu contexto histórico.";
+
+  renderModeSelector();
+  renderBoard();
+}
+
+$("resetBtn").onclick = resetGame;
+
+/* Boot */
+resetGame();
+</script>
+</body>
+</html>
