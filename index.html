@@ -769,14 +769,14 @@
    ÍCONES SVG (modo "símbolos")
    =========================================================== */
 const ICONS = {
-  bandeiraMG: `<img class="contain" alt="Bandeira de Minas Gerais" src="https://commons.wikimedia.org/wiki/Special:FilePath/Bandeira_de_Minas_Gerais.svg?width=400" />`,
-  bandeiraES: `<img class="contain" alt="Bandeira do Espírito Santo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Bandeira_do_Esp%C3%ADrito_Santo.svg?width=400" />`,
-  mapa: `<img class="contain" alt="Mapa do Espírito Santo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Brazil_Espirito_Santo_location_map.svg?width=400" />`,
-  espingarda: `<img class="contain" alt="Rifle Winchester 1873" src="https://commons.wikimedia.org/wiki/Special:FilePath/Winchester_1873_Rifle.jpg?width=500" />`,
-  cafe: `<img alt="Pé de café com frutos" src="https://commons.wikimedia.org/wiki/Special:FilePath/Coffea_arabica_%27bourbon_pointu%27_from_Sliti_farm_in_Reunion_island.jpg?width=500" />`,
-  madeira: `<img alt="Jequitibá-rosa milenar, Mata Atlântica" src="https://commons.wikimedia.org/wiki/Special:FilePath/Jequitiba_Rosa_1616_anos.JPG?width=500" />`,
-  acordo: `<img class="contain" alt="Documento histórico com assinaturas de tratado" src="https://commons.wikimedia.org/wiki/Special:FilePath/Assinaturas_do_Tratado_do_Rio_de_Janeiro_de_1825.jpg?width=500" />`,
-  serra: `<img alt="Serra dos Aimorés" src="https://commons.wikimedia.org/wiki/Special:FilePath/Amanhecer_em_Serra_dos_Aimor%C3%A9s-MG_-_panoramio.jpg?width=600" />`,
+  mapa: `<img class="contain" alt="Mapa antigo do Espírito Santo com Zona Litigiosa hachurada" src="imagens/image5.jpeg" />`,
+  envelope: `<img class="contain" alt="Envelope postal endereçado a Mantena — Zona Contestada, 1956" src="imagens/image2.jpeg" />`,
+  jaguncos: `<img alt="Dois jagunços sertanejos armados ao lado de uma barraca" src="imagens/image1.jpeg" />`,
+  tropa: `<img alt="Tropa militar em formação, com armas automáticas" src="imagens/image6.jpeg" />`,
+  acordoAssinatura: `<img alt="Autoridades em torno do documento de assinatura do Acordo de 1963" src="imagens/image8.jpeg" />`,
+  apertoMaos: `<img alt="Aperto de mãos cerimonial entre os governadores diante do monumento" src="imagens/image3.jpeg" />`,
+  marco: `<img alt="Inauguração do marco divisório, com escoteiras e público" src="imagens/image4.jpeg" />`,
+  memorial: `<img alt="Memorial contemporâneo do Acordo, com dois obeliscos" src="imagens/image7.jpeg" />`,
   verso: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="32" cy="32" r="22" stroke-dasharray="1 3" opacity="0.7"/>
     <circle cx="32" cy="32" r="14"/>
@@ -793,27 +793,27 @@ const ICONS = {
    =========================================================== */
 const DECKS = {
   simbolos: {
-    title: "Símbolos",
-    description: "O Contestado mineiro-capixaba em imagens — bandeiras, terra, armas e acordo.",
+    title: "Iconografia",
+    description: "O Contestado mineiro-capixaba em fotografias e documentos históricos — do mapa à violência, do acordo à memória.",
     type: "image-image",
     cols: 4,
     pairs: [
-      { id: "bandeiraMG", icon: "bandeiraMG", label: "Bandeira de Minas Gerais",
-        info: "O triângulo vermelho e o lema 'Libertas Quæ Sera Tamen' (liberdade ainda que tardia), de origem inconfidente, foram usados durante toda a disputa para reivindicar a soberania mineira sobre a região da Serra dos Aimorés." },
-      { id: "bandeiraES", icon: "bandeiraES", label: "Bandeira do Espírito Santo",
-        info: "As faixas azul-branca-azul e o lema 'Trabalha e Confia' (de Frei Pedro Palácios) simbolizaram a posição capixaba: a defesa da expansão dos posseiros para oeste, em direção às terras contestadas." },
-      { id: "mapa", icon: "mapa", label: "Mapa da área contestada",
-        info: "A faixa em disputa estendia-se por cerca de 10.000 km² ao longo das nascentes do rio Doce e do Suaçuí, na vertente leste da Serra dos Aimorés. Várias 'linhas' de demarcação foram propostas ao longo do século XIX sem nunca serem aceitas por ambos os lados." },
-      { id: "espingarda", icon: "espingarda", label: "Arma do jagunço",
-        info: "A indefinição jurisdicional criou um vazio de polícia e justiça. Coronéis e grileiros armaram bandos de jagunços que controlavam estradas, expulsavam posseiros e cobravam pedágios — a 'lei' real da região por décadas." },
-      { id: "cafe", icon: "cafe", label: "Pé de café",
-        info: "A expansão cafeeira capixaba, vindo do sul, foi um dos principais motores da ocupação das terras contestadas no século XX. Pequenos colonos e grandes fazendeiros disputavam a mesma fronteira agrícola." },
-      { id: "madeira", icon: "madeira", label: "Mata Atlântica — jequitibá-rosa",
-        info: "A Mata Atlântica da Serra dos Aimorés — rica em jacarandá, peroba e gigantes como o jequitibá-rosa (na imagem, um exemplar milenar) — atraiu madeireiras desde o século XIX. A exploração predatória precedeu a chegada das fazendas e marcou o desmatamento da região contestada." },
-      { id: "acordo", icon: "acordo", label: "Acordo de 1963",
-        info: "O aperto de mão entre os governadores Magalhães Pinto (MG) e Francisco Lacerda de Aguiar (ES) pôs fim a mais de um século de disputa. A cerimônia foi celebrada como exemplo de federalismo cooperativo." },
-      { id: "serra", icon: "serra", label: "Serra dos Aimorés",
-        info: "Cadeia montanhosa que separa o leste mineiro do norte capixaba. Habitada pelos índios Aimorés (Botocudos) até o século XIX, sua floresta densa atrasou a ocupação europeia e tornou a demarcação de limites particularmente difícil." }
+      { id: "mapa", icon: "mapa", label: "Mapa da Zona Litigiosa",
+        info: "Mapa do Espírito Santo publicado na revista infantil 'O Tico-Tico', destacando em hachura a Zona Litigiosa ao norte do Rio Doce, na divisa com Minas Gerais — a região de Mantena, São Mateus e Barra de São Francisco. A própria cartografia oficial reconhecia o limbo territorial." },
+      { id: "envelope", icon: "envelope", label: "Correspondência para a Zona Contestada",
+        info: "Envelope da Buaiz S.A., de Vitória/ES, endereçado a 'Mantena — Zona Contestada' em fevereiro de 1956. A expressão era de uso corrente nos correios, cartórios e no comércio cotidiano — prova de quanto a indefinição jurisdicional já havia se naturalizado em mais de um século de disputa." },
+      { id: "jaguncos", icon: "jaguncos", label: "Jagunços armados",
+        info: "Dois jagunços sertanejos em campanha. O vazio de polícia e de justiça na zona contestada foi preenchido por bandos armados a serviço de coronéis e grileiros, que controlavam estradas, expulsavam posseiros e cobravam pedágios. Foram a 'lei' real da região, sobretudo entre as décadas de 1930 e 1950." },
+      { id: "tropa", icon: "tropa", label: "Tropa militar",
+        info: "Forças militares mobilizadas para conter a violência rural. A coordenação entre as polícias mineira e capixaba era inviável pela própria disputa de jurisdição, exigindo intervenção federal — como sob Getúlio Vargas, no Estado Novo, e novamente nas décadas seguintes até o acordo definitivo." },
+      { id: "acordoAssinatura", icon: "acordoAssinatura", label: "Assinatura do Acordo (1963)",
+        info: "Cerimônia de assinatura do acordo entre os governadores Magalhães Pinto (MG) e Francisco Lacerda de Aguiar (ES), em janeiro de 1963, encerrando mais de um século de disputa territorial. O documento seria ratificado pelo Congresso Nacional dois anos depois (Lei nº 4.847, de 1965)." },
+      { id: "apertoMaos", icon: "apertoMaos", label: "O aperto de mãos",
+        info: "O ato simbólico entre os governadores, diante do monumento de fronteira e na presença da população local. A cerimônia foi celebrada na imprensa da época como modelo de cooperação federativa entre estados brasileiros." },
+      { id: "marco", icon: "marco", label: "Inauguração do marco divisório",
+        info: "Inauguração do marco físico que materializou a nova fronteira no terreno. Autoridades civis e militares, escolas e escoteiras da região participaram do evento, traduzindo o acordo político em presença material para as populações de Mantena (MG) e Mantenópolis (ES)." },
+      { id: "memorial", icon: "memorial", label: "Memorial do Acordo",
+        info: "Monumento contemporâneo erguido na antiga zona contestada, preservando a memória da pacificação de 1963. As duas estelas representam os dois estados, lembrando que a paz só veio depois de décadas de violência e que a fronteira é, ela mesma, uma construção histórica." }
     ]
   },
 
